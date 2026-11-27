@@ -232,3 +232,9 @@ def test_overwrite_declined_keeps_file_and_no_tmp(tmp_path, monkeypatch):
     assert SECRET_FILE_NAME in questions[0]
     assert src.read_bytes() == b"OTHER CONTENT"  
     assert list(tmp_path.glob("*.tmp")) == []
+
+def test_missing_file_raises(tmp_path):
+    missing = tmp_path / "nonexistent.txt"
+    with pytest.raises(FileNotFoundError):
+        core.process_file(str(missing), "pw", core.Mode.ENCRYPT)
+    assert list(tmp_path.iterdir()) == []
